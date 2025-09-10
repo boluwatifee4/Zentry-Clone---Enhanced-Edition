@@ -8,15 +8,17 @@ gsap.registerPlugin(ScrollTrigger);
 
 const About = () => {
   useGSAP(() => {
+    const isMobile = window.innerWidth < 768;
+
     const clipAnimation = gsap.timeline({
       scrollTrigger: {
         trigger: "#clip",
-        start: "top 60%", // Start a bit earlier
-        end: "+=150%", // Longer animation duration
-        scrub: 2, // Increased smoothing
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1, // Prevents jittery pin
+        start: isMobile ? "top 80%" : "top 70%", // Start a bit later on desktop too
+        end: isMobile ? "+=100%" : "+=120%", // Shorter duration to avoid overlap
+        scrub: isMobile ? 1 : 1.2, // Mild smoothing
+        pin: false,
+        pinSpacing: false,
+        anticipatePin: 1,
       },
     });
 

@@ -74,14 +74,18 @@ const Hero = () => {
 
   useGSAP(() => {
     // Set up scroll-linked animation for the video frame
+    const isMobile = window.innerWidth < 768;
+
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: "#video-frame",
         start: "top top",
-        end: "bottom center",
-        scrub: 1.5, // Increased smoothing
-        pin: true, // Pin the element during animation
-        anticipatePin: 1, // Prevents jittery pin
+        end: isMobile ? "+=100%" : "bottom top", // ensure pin releases before next section
+        scrub: isMobile ? 1 : 1.5, // Less smoothing on mobile for better performance
+        pin: true,
+        anticipatePin: 1,
+        pinSpacing: true,
+        refreshPriority: isMobile ? 1 : 0, // Higher priority refresh on mobile
       },
     });
 
@@ -161,7 +165,7 @@ const Hero = () => {
         </div>
 
         <h1
-          className="special-font hero-heading absolute bottom-5 right-5 z-40 text-blue-75 gaming-text"
+          className="special-font hero-heading absolute bottom-5 right-5 z-40 text-blue-75 gaming-text text-4xl sm:text-6xl md:text-7xl"
           onMouseEnter={(e) => {
             const target = e.currentTarget;
             gsap.to(target, {
@@ -195,10 +199,10 @@ const Hero = () => {
         </h1>
 
         <div className="absolute left-0 top-0 z-40 size-full">
-          <div className="mt-24 px-5 sm:px-10">
+          <div className="mt-16 sm:mt-24 px-5 sm:px-10">
             <SplitTextAnimation
               animation="slideUp"
-              className="special-font hero-heading text-blue-100 redefine-text"
+              className="special-font hero-heading text-blue-100 redefine-text text-5xl sm:text-6xl md:text-7xl lg:text-8xl"
               trigger="load"
               onHoverStart={() => {
                 const letters = document.querySelectorAll(

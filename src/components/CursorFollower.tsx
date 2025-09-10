@@ -7,10 +7,27 @@ const CursorFollower = () => {
   const trailsRef = useRef<HTMLDivElement[]>([]);
   const [trails] = useState(Array(5).fill(null));
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const velocityRef = useRef({ x: 0, y: 0 });
   const prevPositionRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
+    // Detect mobile devices
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 768 || "ontouchstart" in window;
+      setIsMobile(mobile);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  useEffect(() => {
+    // Hide cursor on mobile devices
+    if (isMobile) return;
+
     const cursor = cursorRef.current;
     const follower = followerRef.current;
 
@@ -208,7 +225,7 @@ const CursorFollower = () => {
       document.removeEventListener("mouseover", handleHoverElement);
       document.removeEventListener("mouseout", handleLeaveElement);
     };
-  }, [isHovered]);
+  }, [isHovered, isMobile]);
 
   useEffect(() => {
     // Initialize trail elements with refs
@@ -232,6 +249,11 @@ const CursorFollower = () => {
       });
     };
   }, [trails]);
+
+  // Don't render cursor on mobile devices
+  if (isMobile) {
+    return null;
+  }
 
   return (
     <>

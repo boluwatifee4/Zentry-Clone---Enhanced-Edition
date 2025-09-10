@@ -31,6 +31,11 @@ const SplitTextAnimation = ({
     const element = textRef.current;
     if (!element) return;
 
+    // Check for reduced motion preference
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     // Create spans for each character manually
     const text = children;
     const chars = text.split("").map((char) => {
@@ -44,6 +49,15 @@ const SplitTextAnimation = ({
     // Clear element and add character spans
     element.innerHTML = "";
     chars.forEach((char) => element.appendChild(char));
+
+    // Skip animations if reduced motion is preferred
+    if (prefersReducedMotion) {
+      chars.forEach((char) => {
+        char.style.opacity = "1";
+        char.style.transform = "none";
+      });
+      return;
+    }
 
     // Set initial state based on animation type
     const getInitialState = () => {

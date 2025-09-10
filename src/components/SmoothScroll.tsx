@@ -115,6 +115,7 @@ const SmoothScroll = ({ children }: { children: React.ReactNode }) => {
       ref={containerRef}
       className="smooth-scroll-container"
       style={{ height: "100vh", overflow: "hidden" }}
+      data-scroller
     >
       <div ref={contentRef} className="smooth-scroll-content">
         {children}
