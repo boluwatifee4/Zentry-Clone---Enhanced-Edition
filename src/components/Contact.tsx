@@ -1,8 +1,14 @@
 import Button from "./Button";
+import type { FC } from "react";
 
-const ImageClipBox = ({ src, clipClass }) => (
+type ImageClipBoxProps = {
+  src: string;
+  clipClass?: string;
+};
+
+const ImageClipBox: FC<ImageClipBoxProps> = ({ src, clipClass = "" }) => (
   <div className={clipClass}>
-    <img src={src} />
+    <img src={src} alt="Contact visual" />
   </div>
 );
 

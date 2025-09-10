@@ -3,7 +3,10 @@ import Button from "./Button";
 import { TiLocationArrow } from "react-icons/ti";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/all"
+import { ScrollTrigger } from "gsap/all";
+import MagneticButton from "./MagneticButton";
+import SplitTextAnimation from "./SplitTextAnimation";
+import AdvancedLoader from "./AdvancedLoader";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,7 +17,7 @@ const Hero = () => {
   const [loadedVidoes, setLoadedVidoes] = useState(0);
 
   const totalVidoes = 4; //total videos
-  const nextVideoRef = useRef(null); //used to target a specific DOM element
+  const nextVideoRef = useRef<HTMLVideoElement>(null); //used to target a specific DOM element
 
   const handleVideoLoad = () => {
     setLoadedVidoes((prev) => prev + 1);
@@ -51,7 +54,11 @@ const Hero = () => {
           height: "100%",
           duration: 1,
           ease: "power1.inOut",
-          onStart: () => nextVideoRef.current.play(),
+          onStart: () => {
+            if (nextVideoRef.current) {
+              nextVideoRef.current.play().catch(console.error);
+            }
+          },
         });
 
         gsap.from("#current-video", {
@@ -66,37 +73,48 @@ const Hero = () => {
   );
 
   useGSAP(() => {
+    // Set up scroll-linked animation for the video frame
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#video-frame",
+        start: "top top",
+        end: "bottom center",
+        scrub: 1.5, // Increased smoothing
+        pin: true, // Pin the element during animation
+        anticipatePin: 1, // Prevents jittery pin
+      },
+    });
+
+    // Initial state
     gsap.set("#video-frame", {
       clipPath: "polygon(14% 0%, 72% 0%, 90% 90%, 0% 100%)",
       borderRadius: "0 0 40% 10%",
     });
 
-    gsap.from("#video-frame", {
-      clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-      borderRadius: "0 0 0 0",
-      ease: "power1.inOut",
-      scrollTrigger: {
-        trigger: "#video-frame",
-        start: "center center",
-        end: "bottom center",
-        scrub: true,
+    // Smooth transition animation
+    tl.fromTo(
+      "#video-frame",
+      {
+        clipPath: "polygon(14% 0%, 72% 0%, 90% 90%, 0% 100%)",
+        borderRadius: "0 0 40% 10%",
       },
-    });
+      {
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+        borderRadius: "0 0 0 0",
+        ease: "power2.inOut",
+        duration: 1,
+      }
+    );
   });
 
   const getVideoSrc = (index: number) => `videos/hero-${index}.mp4`;
 
   return (
     <div className="relative h-dvh w-screen overflow-x-hidden">
-      {isLoading && (
-        <div className="flex-center absolute z-[100] h-dvh w-screen overflow-hidden bg-violet-50">
-          <div className="three-body">
-            <div className="three-body__dot" />
-            <div className="three-body__dot" />
-            <div className="three-body__dot" />
-          </div>
-        </div>
-      )}
+      <AdvancedLoader
+        isLoading={isLoading}
+        onComplete={() => setIsLoading(false)}
+      />
 
       <div
         id="video-frame"
@@ -142,27 +160,105 @@ const Hero = () => {
           />
         </div>
 
-        <h1 className="special-font hero-heading absolute bottom-5 right-5 z-40 text-blue-75">
+        <h1
+          className="special-font hero-heading absolute bottom-5 right-5 z-40 text-blue-75 gaming-text"
+          onMouseEnter={(e) => {
+            const target = e.currentTarget;
+            gsap.to(target, {
+              color: "#00ff00",
+              textShadow: "0 0 10px rgba(0,255,0,0.5)",
+              scale: 1.1,
+              duration: 0.3,
+              ease: "power2.out",
+            });
+            gsap.to(target, {
+              skewX: "15deg",
+              duration: 0.1,
+              yoyo: true,
+              repeat: 3,
+              ease: "none",
+            });
+          }}
+          onMouseLeave={(e) => {
+            const target = e.currentTarget;
+            gsap.to(target, {
+              color: "#75a8ff",
+              textShadow: "none",
+              scale: 1,
+              skewX: 0,
+              duration: 0.3,
+              ease: "power2.out",
+            });
+          }}
+        >
           G<b>a</b>ming
         </h1>
 
         <div className="absolute left-0 top-0 z-40 size-full">
           <div className="mt-24 px-5 sm:px-10">
-            <h1 className="special-font hero-heading text-blue-100">
-              redefi<b>n</b>e
-            </h1>
+            <SplitTextAnimation
+              animation="slideUp"
+              className="special-font hero-heading text-blue-100 redefine-text"
+              trigger="load"
+              onHoverStart={() => {
+                const letters = document.querySelectorAll(
+                  ".redefine-text .char"
+                );
+                letters.forEach((letter, i) => {
+                  gsap.to(letter, {
+                    y: -20,
+                    color: "#ff3e00",
+                    textShadow: "0 0 15px rgba(255,62,0,0.5)",
+                    duration: 0.2,
+                    delay: i * 0.03,
+                    ease: "back.out",
+                  });
+                });
+              }}
+              onHoverEnd={() => {
+                const letters = document.querySelectorAll(
+                  ".redefine-text .char"
+                );
+                letters.forEach((letter, i) => {
+                  gsap.to(letter, {
+                    y: 0,
+                    color: "#e6f0ff",
+                    textShadow: "none",
+                    duration: 0.2,
+                    delay: (letters.length - i) * 0.02,
+                    ease: "power2.inOut",
+                  });
+                });
+              }}
+            >
+              redefine
+            </SplitTextAnimation>
 
-            <p className="mb-5 max-w-64 font-robert-regular text-blue-100">
-              Enter the Metagame Layer <br />
+            <SplitTextAnimation
+              animation="fadeIn"
+              className="mb-5 max-w-64 font-robert-regular text-blue-100"
+              delay={0.5}
+            >
+              Enter the Metagame Layer
+            </SplitTextAnimation>
+
+            <SplitTextAnimation
+              animation="fadeIn"
+              className="mb-5 max-w-64 font-robert-regular text-blue-100"
+              delay={0.7}
+            >
               Unleash the Play Economy
-            </p>
+            </SplitTextAnimation>
 
-            <Button
-              id="watch-trailer"
-              title="Watch Trailer"
-              leftIcon={<TiLocationArrow />}
-              containerClass="!bg-yellow-300 flex-center gap-1"
-            />
+            <MagneticButton>
+              <Button
+                id="watch-trailer"
+                title="Watch Trailer"
+                leftIcon={<TiLocationArrow />}
+                rightIcon={null}
+                containerClass="!bg-yellow-300 flex-center gap-1"
+              />
+            </MagneticButton>
           </div>
         </div>
       </div>

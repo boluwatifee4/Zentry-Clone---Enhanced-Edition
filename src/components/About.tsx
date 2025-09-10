@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/all";
 import AnimatedTitle from "./AnimatedTitle";
+import SplitTextAnimation from "./SplitTextAnimation";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,42 +11,67 @@ const About = () => {
     const clipAnimation = gsap.timeline({
       scrollTrigger: {
         trigger: "#clip",
-        start: "center center",
-        end: "+=800 center", // will trigger 800px after passing the center
-        scrub: 0.5, // how we are moving through animation on scroll
+        start: "top 60%", // Start a bit earlier
+        end: "+=150%", // Longer animation duration
+        scrub: 2, // Increased smoothing
         pin: true,
         pinSpacing: true,
+        anticipatePin: 1, // Prevents jittery pin
       },
+    });
+
+    // Set initial state
+    gsap.set(".mask-clip-path", {
+      width: "80vw",
+      height: "80vh",
+      borderRadius: "20px",
     });
 
     clipAnimation.to(".mask-clip-path", {
       width: "100vw",
       height: "100vh",
       borderRadius: 0,
+      ease: "power3.inOut", // Smoother easing
+      duration: 1,
+    });
+
+    // Add floating animation to the image
+    gsap.to(".about-image img", {
+      y: "+=20",
+      duration: 2,
+      ease: "sine.inOut",
+      repeat: -1,
+      yoyo: true,
     });
   });
 
   return (
     <div id="about" className="min-h-screen w-screen">
       <div className="relative mb-8 mt-36 flex flex-col items-center gap-5">
-        <h2 className="font-general uppercase font-sm md:text-[10px]">
-          {" "}
+        <SplitTextAnimation
+          animation="fadeIn"
+          className="font-general uppercase font-sm md:text-[10px] fade-in"
+        >
           Welcome to Zentry
-        </h2>
+        </SplitTextAnimation>
 
         <AnimatedTitle
           title="Disc<b>o</b>ver the world's <br /> l<b>a</b>rgest shared adventure"
-          containerClass="mt-5 !text-black text-center"
+          containerClass="mt-5 !text-black text-center scale-in"
         />
 
-        <div className="about-subtext">
-          <p>The Game of Games begins-your life, now an epic MMORPG</p>
-          <p>Zentry unites every player from countless games and platforms</p>
+        <div className="about-subtext fade-in">
+          <SplitTextAnimation animation="fadeIn" delay={0.2}>
+            The Game of Games begins-your life, now an epic MMORPG
+          </SplitTextAnimation>
+          <SplitTextAnimation animation="fadeIn" delay={0.4}>
+            Zentry unites every player from countless games and platforms
+          </SplitTextAnimation>
         </div>
       </div>
 
       <div className="h-dvh w-screen" id="clip">
-        <div className="mask-clip-path about-image">
+        <div className="mask-clip-path about-image parallax-slow">
           <img
             src="img/about.webp"
             alt="Background"

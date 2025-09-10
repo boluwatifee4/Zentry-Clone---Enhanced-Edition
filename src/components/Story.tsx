@@ -1,13 +1,13 @@
-import { useRef } from "react";
+import { useRef, type MouseEvent } from "react";
 import AnimatedTitle from "./AnimatedTitle";
 import gsap from "gsap";
 import RoundedCorners from "./RoundedCorners";
 import Button from "./Button";
 
 const Story = () => {
-  const frameRef = useRef("null");
+  const frameRef = useRef<HTMLImageElement | null>(null);
 
-  const handleMouseLeave = (e) => {
+  const handleMouseLeave = () => {
     const element = frameRef.current;
     gsap.to(element, {
       duration: 0.3,
@@ -17,7 +17,7 @@ const Story = () => {
     });
   };
 
-  const handleMouseMove = (e) => {
+  const handleMouseMove = (e: MouseEvent<HTMLImageElement>) => {
     const { clientX, clientY } = e;
     const element = frameRef.current;
 
@@ -53,7 +53,6 @@ const Story = () => {
         <div className="relative size-full">
           <AnimatedTitle
             title="The St<b>o</b>ry of <br /> a Hidden Real<b>m</b>"
-            sectionId="#story"
             containerClass="mt-5 pointer-events-none mix-blend-difference relative z-10"
           />
 

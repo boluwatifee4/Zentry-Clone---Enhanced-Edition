@@ -5,10 +5,17 @@ import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Navbar from "./components/Navbar";
 import Story from "./components/Story";
+import CursorFollower from "./components/CursorFollower";
+import ParticleSystem from "./components/ParticleSystem";
+import PageTransition from "./components/PageTransition";
 
 const App = () => {
   return (
     <main className="relative min-h-screen w-screen overflow-x-hidden">
+      <CursorFollower />
+      <ParticleSystem />
+      <PageTransition />
+
       <Navbar />
       <Hero />
       <About />

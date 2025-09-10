@@ -1,11 +1,21 @@
 import { useRef, useState } from "react";
 import { TiLocationArrow } from "react-icons/ti";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/all";
+import MagneticButton from "./MagneticButton";
 
-export const BentoTilt = ({ children, className = "" }) => {
+gsap.registerPlugin(ScrollTrigger);
+
+interface BentoTiltProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export const BentoTilt = ({ children, className = "" }: BentoTiltProps) => {
   const [transformStyle, setTransformStyle] = useState("");
-  const itemRef = useRef(null);
+  const itemRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseMove = (event) => {
+  const handleMouseMove = (event: React.MouseEvent) => {
     if (!itemRef.current) return;
 
     const { left, top, width, height } =
@@ -14,10 +24,10 @@ export const BentoTilt = ({ children, className = "" }) => {
     const relativeX = (event.clientX - left) / width; //relative position of our mouse to position of card.
     const relativeY = (event.clientY - top) / height; //relative position of our mouse to position of card.
 
-    const tiltX = (relativeY - 0.5) * 5;
-    const tiltY = (relativeX - 0.5) * -5;
+    const tiltX = (relativeY - 0.5) * 8; // Increased tilt intensity
+    const tiltY = (relativeX - 0.5) * -8; // Increased tilt intensity
 
-    const newTransform = `perspective(700px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(.95, .95, .95)`;
+    const newTransform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(.98, .98, .98)`;
     setTransformStyle(newTransform);
   };
 
@@ -25,29 +35,61 @@ export const BentoTilt = ({ children, className = "" }) => {
     setTransformStyle("");
   };
 
+  const handleMouseEnter = () => {
+    // Add entrance animation
+    gsap.to(itemRef.current, {
+      scale: 1.02,
+      duration: 0.3,
+      ease: "power2.out",
+    });
+  };
+
+  const handleActualMouseLeave = () => {
+    gsap.to(itemRef.current, {
+      scale: 1,
+      duration: 0.3,
+      ease: "power2.out",
+    });
+  };
+
   return (
     <div
-      className={className}
+      className={`bento-card ${className}`}
       ref={itemRef}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ transform: transformStyle }}
+      onMouseLeave={() => {
+        handleMouseLeave();
+        handleActualMouseLeave();
+      }}
+      onMouseEnter={handleMouseEnter}
+      style={{
+        transform: transformStyle,
+        transition: "transform 0.2s ease-out",
+      }}
     >
       {children}
     </div>
   );
 };
 
-const Bentocard = ({ src, title, description }) => {
-  const videoRef = useRef(null);
+interface BentocardProps {
+  src: string;
+  title: React.ReactNode;
+  description?: string;
+}
+
+const Bentocard = ({ src, title, description }: BentocardProps) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const handleMouseEnter = () => {
-    videoRef.current!.play();
+    videoRef.current?.play();
   };
 
   const handleMouseLeave = () => {
-    videoRef.current!.pause();
-    videoRef.current!.currentTime = 0; // optional: reset to start
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0; // optional: reset to start
+    }
   };
 
   return (
@@ -147,7 +189,9 @@ const Features = () => {
                 M<b>o</b>re Co<b>m</b>ing So<b>o</b>n
               </h1>
 
-              <TiLocationArrow className="m-5 scale-[5] self-end" />
+              <MagneticButton>
+                <TiLocationArrow className="m-5 scale-[5] self-end" />
+              </MagneticButton>
             </div>
           </BentoTilt>
 

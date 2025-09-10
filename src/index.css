@@ -271,3 +271,90 @@ body {
     opacity: 0.8;
   }
 }
+
+/* Enhanced interactive styles */
+.magnetic-button {
+  cursor: pointer;
+  display: inline-block;
+}
+
+.magnetic-text {
+  display: inline-block;
+  will-change: transform;
+}
+
+.bento-card {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.bento-card:hover {
+  z-index: 10;
+}
+
+/* Smooth transitions for all interactive elements */
+* {
+  transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* Hide default cursor on desktop */
+@media (hover: hover) and (pointer: fine) {
+  * {
+    cursor: none !important;
+  }
+
+  a,
+  button,
+  .magnetic-button,
+  [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* Enhanced loading animation */
+.three-body {
+  filter: drop-shadow(0 0 20px var(--uib-color));
+}
+
+/* Page transition styles */
+.page-transition-overlay {
+  backdrop-filter: blur(10px);
+}
+
+.transition-logo {
+  filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.5));
+}
+
+/* Parallax and scroll animations */
+.parallax-element {
+  will-change: transform;
+}
+
+/* Enhanced text animations */
+.split-text {
+  overflow: visible !important;
+}
+
+/* Floating animation for elements */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Glow effects */
+.glow {
+  filter: drop-shadow(0 0 10px rgba(93, 63, 211, 0.5));
+}
+
+.glow:hover {
+  filter: drop-shadow(0 0 20px rgba(93, 63, 211, 0.8));
+}

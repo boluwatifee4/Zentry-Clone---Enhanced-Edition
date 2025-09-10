@@ -4,7 +4,15 @@ import { ScrollTrigger } from "gsap/all";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const AnimatedTitle = ({ title = "", containerClass = "" }) => {
+interface AnimatedTitleProps {
+  title?: string;
+  containerClass?: string;
+}
+
+const AnimatedTitle = ({
+  title = "",
+  containerClass = "",
+}: AnimatedTitleProps) => {
   const containerRef = useRef(null);
 
   useEffect(() => {
