@@ -37,10 +37,22 @@ const Hero = () => {
   };
 
   useEffect(() => {
-    if (loadedVidoes === totalVidoes - 1) {
+    // Expect 3 video elements on the page to report readiness
+    const expectedLoads = 3;
+    if (loadedVidoes >= expectedLoads) {
       setIsLoading(false);
     }
   }, [loadedVidoes]);
+
+  // Safety timeout so the loader cannot get stuck due to network/autoplay quirks
+  useEffect(() => {
+    if (!isLoading) return;
+  // On iOS Safari, media events can be unreliable; use a shorter fallback
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const timeout = isIOS ? 5000 : 10000;
+  const id = setTimeout(() => setIsLoading(false), timeout);
+    return () => clearTimeout(id);
+  }, [isLoading]);
 
   useGSAP(
     () => {
@@ -131,13 +143,15 @@ const Hero = () => {
               className="origin-center scale-50 opacity-0 transition-all duration-500 ease-in hover:scale-100 hover:opacity-100"
             >
               <video
-                ref={nextVideoRef}
                 src={getVideoSrc(upcomingVideoIndex)}
                 loop
-                muted
                 id="current-video"
                 className="size-64 origin-center scale-150 object-cover object-center"
-                onLoadedData={handleVideoLoad}
+                preload="auto"
+                playsInline
+                onLoadedMetadata={handleVideoLoad}
+                onCanPlayThrough={handleVideoLoad}
+                onError={handleVideoLoad}
               />
             </div>
           </div>
@@ -146,10 +160,13 @@ const Hero = () => {
             ref={nextVideoRef}
             src={getVideoSrc(currentIndex)}
             loop
-            muted
             id="next-video"
             className="absolute-center invisible absolute z-20 size-64 object-cover object-center"
-            onLoadedData={handleVideoLoad}
+            preload="auto"
+            playsInline
+            onLoadedMetadata={handleVideoLoad}
+            onCanPlayThrough={handleVideoLoad}
+            onError={handleVideoLoad}
           />
 
           <video
@@ -158,9 +175,12 @@ const Hero = () => {
             )}
             autoPlay
             loop
-            muted
             className="absolute left-0 top-0 size-full object-cover object-center"
-            onLoadedData={handleVideoLoad}
+            preload="auto"
+            playsInline
+            onLoadedMetadata={handleVideoLoad}
+            onCanPlayThrough={handleVideoLoad}
+            onError={handleVideoLoad}
           />
         </div>
 

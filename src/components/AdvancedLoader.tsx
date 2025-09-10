@@ -11,6 +11,8 @@ const AdvancedLoader = ({ isLoading, onComplete }: AdvancedLoaderProps) => {
   const logoRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const floatTweenRef = useRef<gsap.core.Tween | null>(null);
+  const pulseTweenRef = useRef<gsap.core.Tween | null>(null);
 
   useEffect(() => {
     if (!isLoading && loaderRef.current) {
@@ -51,6 +53,16 @@ const AdvancedLoader = ({ isLoading, onComplete }: AdvancedLoaderProps) => {
         .set(loaderRef.current, {
           display: "none",
         });
+
+      // Safety: ensure overlay is not interactive even if animations are skipped
+      loaderRef.current.style.pointerEvents = "none";
+
+      // Safety timeout in case GSAP doesn't run to completion on some browsers
+      const id = window.setTimeout(() => {
+        if (loaderRef.current) loaderRef.current.style.display = "none";
+      }, 1500);
+
+      return () => window.clearTimeout(id);
     }
   }, [isLoading, onComplete]);
 
@@ -92,7 +104,7 @@ const AdvancedLoader = ({ isLoading, onComplete }: AdvancedLoaderProps) => {
         );
 
       // Floating animation for logo
-      gsap.to(logoRef.current, {
+      floatTweenRef.current = gsap.to(logoRef.current, {
         y: "+=10",
         duration: 2,
         ease: "sine.inOut",
@@ -101,7 +113,7 @@ const AdvancedLoader = ({ isLoading, onComplete }: AdvancedLoaderProps) => {
       });
 
       // Pulse animation for progress bar
-      gsap.to(progressRef.current, {
+      pulseTweenRef.current = gsap.to(progressRef.current, {
         opacity: 0.7,
         duration: 1,
         ease: "sine.inOut",
@@ -109,6 +121,13 @@ const AdvancedLoader = ({ isLoading, onComplete }: AdvancedLoaderProps) => {
         yoyo: true,
       });
     }
+
+    return () => {
+      floatTweenRef.current?.kill();
+      pulseTweenRef.current?.kill();
+      floatTweenRef.current = null;
+      pulseTweenRef.current = null;
+    };
   }, [isLoading]);
 
   return (
@@ -128,6 +147,7 @@ const AdvancedLoader = ({ isLoading, onComplete }: AdvancedLoaderProps) => {
         justifyContent: "center",
         zIndex: 10000,
         opacity: isLoading ? 1 : 0,
+        pointerEvents: isLoading ? "auto" : "none",
       }}
     >
       <div
